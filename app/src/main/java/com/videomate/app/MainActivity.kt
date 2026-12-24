@@ -22,9 +22,9 @@ class Adapter(val items:List<Item>,val click:(Item)->Unit):RecyclerView.Adapter<
  class VH(v:View):RecyclerView.ViewHolder(v){val n=v.findViewById<TextView>(R.id.tvName);val s=v.findViewById<TextView>(R.id.tvSub);val p=v.findViewById<ProgressBar>(R.id.progress)}
  override fun onCreateViewHolder(p:ViewGroup,t:Int)=VH(LayoutInflater.from(p.context).inflate(R.layout.item_video,p,false))
  override fun getItemCount()=items.size
- override fun onBindViewHolder(h:VH,i:Int){val it=items[i];h.n.text=it.name;h.s.text=it.sub
-  h.p.visibility=if(it.progress>=0)View.VISIBLE else View.GONE;h.p.progress=it.progress.coerceIn(0,100)
-  h.itemView.setOnClickListener{click(it)}}
+ override fun onBindViewHolder(h:VH,i:Int){val item=items[i];h.n.text=item.name;h.s.text=item.sub
+  h.p.visibility=if(item.progress>=0)View.VISIBLE else View.GONE;h.p.progress=item.progress.coerceIn(0,100)
+  h.itemView.setOnClickListener{click(item)}}
 }
 class MainActivity:AppCompatActivity(){
  lateinit var web:WebView; lateinit var rv:RecyclerView; lateinit var status:TextView
@@ -46,6 +46,7 @@ class MainActivity:AppCompatActivity(){
   findViewById<Button>(R.id.btnYouTube).setOnClickListener{showWeb();load("https://m.youtube.com")}
   findViewById<Button>(R.id.btnInsta).setOnClickListener{showWeb();load("https://www.instagram.com")}
   findViewById<Button>(R.id.btnTikTok).setOnClickListener{showWeb();load("https://www.tiktok.com")}
+  findViewById<Button>(R.id.btnFacebook).setOnClickListener{showWeb();load("https://www.facebook.com")}
   findViewById<Button>(R.id.tabHome).setOnClickListener{showWeb();load("https://m.youtube.com")}
   findViewById<Button>(R.id.tabShorts).setOnClickListener{showWeb();load("https://m.youtube.com/shorts")}
   findViewById<Button>(R.id.tabDownloads).setOnClickListener{showDownloads()}
