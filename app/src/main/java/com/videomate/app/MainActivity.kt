@@ -3,6 +3,7 @@ package com.videomate.app
 import android.app.*
 import android.content.*
 import android.database.Cursor
+import android.media.MediaScannerConnection
 import android.net.Uri
 import android.os.*
 import android.view.*
@@ -12,6 +13,9 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.recyclerview.widget.*
 import java.io.File
+import com.yausername.youtubedl_android.YoutubeDL
+import com.yausername.youtubedl_android.YoutubeDLRequest
+import com.yausername.ffmpeg.FFmpeg
 
 data class Item(val name:String,val sub:String,val progress:Int=-1,val uri:Uri?=null)
 class Adapter(val items:List<Item>,val click:(Item)->Unit):RecyclerView.Adapter<Adapter.VH>(){
@@ -20,7 +24,7 @@ class Adapter(val items:List<Item>,val click:(Item)->Unit):RecyclerView.Adapter<
  override fun getItemCount()=items.size
  override fun onBindViewHolder(h:VH,i:Int){val it=items[i];h.n.text=it.name;h.s.text=it.sub
   h.p.visibility=if(it.progress>=0)View.VISIBLE else View.GONE;h.p.progress=it.progress.coerceIn(0,100)
-  h.itemView.setOnClickListener{click(items[i])}}
+  h.itemView.setOnClickListener{click(it)}}
 }
 class MainActivity:AppCompatActivity(){
  lateinit var web:WebView; lateinit var rv:RecyclerView; lateinit var status:TextView
@@ -31,6 +35,10 @@ class MainActivity:AppCompatActivity(){
   web.settings.javaScriptEnabled=true;web.settings.domStorageEnabled=true;web.settings.mediaPlaybackRequiresUserGesture=false
   web.webViewClient=WebViewClient();web.webChromeClient=WebChromeClient()
   load("https://m.youtube.com")
+  Thread{try{YoutubeDL.getInstance().init(this);FFmpeg.getInstance().init(this)
+    try{YoutubeDL.getInstance().updateYoutubeDL(this,YoutubeDL.UpdateChannel.STABLE)}catch(e:Exception){}
+    runOnUiThread{status.text="Download tayyar hai. Link paste karein ya video khol kar Download dabayein."}
+   }catch(e:Exception){runOnUiThread{status.text="Download engine load nahi hua: "+e.message}}}.start()
   val cats=listOf("All","Moral Kahani","Pakistani Drama","Funny","Gaming","Kids","Shorts")
   val chips=findViewById<LinearLayout>(R.id.chips)
   cats.forEach{c->val btn=Button(this);btn.text=c;btn.setOnClickListener{search(c)};chips.addView(btn)}
@@ -42,7 +50,9 @@ class MainActivity:AppCompatActivity(){
   findViewById<Button>(R.id.tabShorts).setOnClickListener{showWeb();load("https://m.youtube.com/shorts")}
   findViewById<Button>(R.id.tabDownloads).setOnClickListener{showDownloads()}
   findViewById<Button>(R.id.tabLibrary).setOnClickListener{showLibrary()}
-  findViewById<Button>(R.id.btnDownload).setOnClickListener{startDownload(findViewById<EditText>(R.id.etLink).text.toString().trim())}
+  findViewById<Button>(R.id.btnDownload).setOnClickListener{
+    val link=findViewById<EditText>(R.id.etLink).text.toString().trim()
+    startDownload(if(link.isNotEmpty())link else (web.url?:""))}
   findViewById<Button>(R.id.btnTheme).setOnClickListener{
     val prefs=getSharedPreferences("vm",MODE_PRIVATE);val dark=!prefs.getBoolean("dark",true)
     prefs.edit().putBoolean("dark",dark).apply()
@@ -53,15 +63,33 @@ class MainActivity:AppCompatActivity(){
  fun load(u:String){status.text="Loading...";web.loadUrl(u)}
  fun search(q:String){if(q.isBlank())return;showWeb();load("https://m.youtube.com/results?search_query="+Uri.encode(q))}
  fun startDownload(url:String){
-  val low=url.lowercase()
-  if(!(low.startsWith("http")&&(low.contains(".mp4")||low.contains(".webm")))){
-   Toast.makeText(this,"Sirf direct MP4/WebM link dein (apni ya ijazat wali video). YouTube/protected video download nahi hota.",Toast.LENGTH_LONG).show();return}
-  val name="VideoMate_"+System.currentTimeMillis()+if(low.contains(".webm"))".webm" else ".mp4"
-  val req=DownloadManager.Request(Uri.parse(url)).setTitle(name).setDescription("VideoMate download")
-   .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-   .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS,"VideoMate/$name")
-  val dm=getSystemService(DOWNLOAD_SERVICE) as DownloadManager
-  downloadId=dm.enqueue(req);status.text="Download shuru: $name";pollProgress()}
+  if(!url.lowercase().startsWith("http")){
+   Toast.makeText(this,"Pehle video ka link paste karein, ya video khol kar Download dabayein.",Toast.LENGTH_LONG).show();return}
+  val dir=File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),"VideoMate")
+  dir.mkdirs()
+  status.text="Download shuru ho raha hai... thora wait karein"
+  Toast.makeText(this,"Download shuru ho gaya",Toast.LENGTH_SHORT).show()
+  Thread{
+   try{
+    try{YoutubeDL.getInstance().init(this);FFmpeg.getInstance().init(this)}catch(e:Exception){}
+    val req=YoutubeDLRequest(url)
+    req.addOption("-o",dir.absolutePath+"/%(title).80s.%(ext)s")
+    req.addOption("-f","bv*[height<=720][ext=mp4]+ba[ext=m4a]/b[height<=720][ext=mp4]/bv*[height<=720]+ba/b[height<=720]/best")
+    req.addOption("--merge-output-format","mp4")
+    req.addOption("--no-playlist")
+    req.addOption("--no-mtime")
+    req.addOption("--windows-filenames")
+    req.addOption("--no-warnings")
+    YoutubeDL.getInstance().execute(req,"vm"+System.currentTimeMillis()){progress,eta,line->
+     runOnUiThread{status.text="Downloading... "+progress.toInt()+"%"+if(eta>0)"  (baaki takreeban "+eta+" second)" else ""}}
+    MediaScannerConnection.scanFile(this,arrayOf(dir.absolutePath),null,null)
+    runOnUiThread{status.text="Download mukammal! Downloads/VideoMate mein save ho gayi."
+     Toast.makeText(this,"Download mukammal ho gaya",Toast.LENGTH_LONG).show();showDownloads()}
+   }catch(e:Exception){
+    runOnUiThread{status.text="Download fail ho gaya. Link check karke dobara try karein. ("+(e.message?:"error").take(120)+")"
+     Toast.makeText(this,"Download fail ho gaya, dobara try karein",Toast.LENGTH_LONG).show()}
+   }
+  }.start()}
  fun pollProgress(){handler.postDelayed({
    if(downloadId<0)return@postDelayed
    val dm=getSystemService(DOWNLOAD_SERVICE) as DownloadManager
@@ -78,7 +106,7 @@ class MainActivity:AppCompatActivity(){
  fun showDownloads(){showList();status.text="Downloads"
   val dir=File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),"VideoMate")
   val files=dir.listFiles()?.sortedByDescending{it.lastModified()}?:emptyList()
-  val items=if(files.isEmpty())listOf(Item("Abhi koi download nahi","Direct MP4 link paste karke Download dabayein"))
+  val items=if(files.isEmpty())listOf(Item("Abhi koi download nahi","Video ka link paste karke Download dabayein"))
    else files.map{Item(it.name,"${it.length()/1024} KB • tap to play",-1,Uri.fromFile(it))}
   rv.adapter=Adapter(items){play(it)}}
  fun showLibrary(){showDownloads();status.text="Saved Videos Library"}
