@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
-    <application android:label="VideoMate" android:theme="@style/Theme.VideoMate" android:usesCleartextTraffic="true" android:icon="@drawable/ic_launcher">
+    <application android:label="VideoMate" android:theme="@style/Theme.VideoMate" android:usesCleartextTraffic="true" android:extractNativeLibs="true" android:requestLegacyExternalStorage="true" android:icon="@drawable/ic_launcher">
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
         </activity>
