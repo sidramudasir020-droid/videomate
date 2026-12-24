@@ -18,7 +18,7 @@
     <Button android:id="@+id/tabLibrary" android:text="Library" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>
   </LinearLayout>
   <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="12dp">
-    <EditText android:id="@+id/etLink" android:hint="Paste direct MP4/WebM link (your own / allowed video)" android:textColor="@color/white" android:textColorHint="@color/grey" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>
+    <EditText android:id="@+id/etLink" android:hint="YouTube / TikTok / Instagram link paste karein, ya video khol kar Download dabayein" android:textColor="@color/white" android:textColorHint="@color/grey" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>
     <Button android:id="@+id/btnDownload" android:text="⬇ Download" android:background="@drawable/bg_btn" android:textColor="@color/white" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
   </LinearLayout>
   <TextView android:id="@+id/tvStatus" android:textColor="@color/grey" android:paddingLeft="14dp" android:paddingRight="14dp" android:layout_width="match_parent" android:layout_height="wrap_content"/>
