@@ -20,7 +20,7 @@ class Adapter(val items:List<Item>,val click:(Item)->Unit):RecyclerView.Adapter<
  override fun getItemCount()=items.size
  override fun onBindViewHolder(h:VH,i:Int){val it=items[i];h.n.text=it.name;h.s.text=it.sub
   h.p.visibility=if(it.progress>=0)View.VISIBLE else View.GONE;h.p.progress=it.progress.coerceIn(0,100)
-  h.itemView.setOnClickListener{click(it)}}
+  h.itemView.setOnClickListener{click(items[i])}}
 }
 class MainActivity:AppCompatActivity(){
  lateinit var web:WebView; lateinit var rv:RecyclerView; lateinit var status:TextView
