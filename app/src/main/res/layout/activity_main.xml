@@ -30,5 +30,6 @@
     <Button android:id="@+id/btnYouTube" android:text="YouTube" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>
     <Button android:id="@+id/btnInsta" android:text="Instagram" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>
     <Button android:id="@+id/btnTikTok" android:text="TikTok" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>
+    <Button android:id="@+id/btnFacebook" android:text="Facebook" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>
   </LinearLayout>
 </LinearLayout>
