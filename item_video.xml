@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:orientation="vertical" android:padding="14dp" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@color/card" android:layout_margin="8dp">
+<TextView android:id="@+id/tvName" android:textColor="@color/white" android:textSize="16sp" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+<TextView android:id="@+id/tvSub" android:textColor="@color/grey" android:textSize="13sp" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+<ProgressBar android:id="@+id/progress" style="?android:attr/progressBarStyleHorizontal" android:max="100" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+</LinearLayout>
